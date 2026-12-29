@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id-ID"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://khrisnaindrawan.github.io/horizon-privacy/">
+<link rel="alternate" hreflang="id" href="https://khrisnaindrawan.github.io/horizon-privacy/">
+<link rel="alternate" hreflang="en" href="https://khrisnaindrawan.github.io/horizon-privacy/en/">
+<title>Kebijakan Privasi Horizon Car Launcher · Eka Putra Team</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f9fc;--ink:#142940;--text:#273d55;--muted:#4e647a;--blue:#105894;--line:#d4dfeb;--tint:#e9f2ff}
+@media(prefers-color-scheme:dark){:root{--paper:#0b1420;--ink:#f2f6ff;--text:#d2e0ef;--muted:#aebfd4;--blue:#98cdff;--line:#2b4059;--tint:#152b44}}
+body{margin:0 auto;padding:0 max(5vw,1rem);max-width:calc(47rem + 10vw);background:var(--paper);font:1.04rem/1.66 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--text);overflow-wrap:anywhere}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem 1rem;font-size:.92rem}
+header,footer{padding:1.35rem 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.65rem;letter-spacing:.065em;font-weight:680;color:var(--ink);font-size:.79rem}
+.brand svg{width:38px;height:38px}
+a{color:var(--blue);text-underline-offset:.24em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+h1,h2{color:var(--ink);line-height:1.12;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(2.15rem,6vw,3.5rem);margin:2.6rem 0 .85rem}
+h2{font-size:clamp(1.32rem,3.5vw,1.62rem);line-height:1.27}
+p{margin:.78rem 0 0}
+.intro{font-size:1.17rem;line-height:1.56;margin:1.25rem 0}
+.stamp,.refs,footer{color:var(--muted);font-size:.9rem}
+nav{justify-content:start;background:var(--tint);padding:.95rem 1.1rem;margin:1.5rem 0 2rem;border-radius:13px}
+section{padding:1.85rem 0;border-top:1px solid var(--line);scroll-margin-top:.5rem}
+.refs{padding-top:.85rem}
+.contact{font-weight:600}
+footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:3rem}
+@media(max-width:440px){body{font-size:1rem}header{padding:1rem 0}.brand{font-size:.69rem;gap:.45rem}.brand svg{width:32px;height:32px}h1{margin-top:1.85rem}nav{flex-direction:column;align-items:start;gap:.55rem}}
+@media print{nav,header a,footer a{display:none}h2{break-after:avoid}body{font-size:11pt}}
+</style></head>
+<body id="top">
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 84 84"><rect width="84" height="84" rx="19" fill="#0c0e12"/><g transform="translate(12 13)"><path fill="#91bfff" d="M4,31a26,26 0,0 1,52 0h-6a20,20 0,0 0,-40 0Z"/><path fill="#e4eeff" d="M15,31L26,17L33,25L38,21L46,31Z"/><path fill="#91bfff" d="M1,36h58l-5,6h-48Z M12,47h36l-7,6h-22Z"/></g></svg>HORIZON CAR LAUNCHER</div><a href="en/" hreflang="en" lang="en">English</a></header>
+<main>
+<h1>Kebijakan Privasi</h1>
+<div class="stamp">Eka Putra Team · <time datetime="2026-12-29">Berlaku sejak 29 Desember 2026</time></div>
+<p class="intro">Eka Putra Team mengembangkan Horizon Car Launcher untuk ponsel dan head unit Android. Anda bisa menggunakan dasbor tanpa membuat akun. Anda memilih kapan akan mencari tempat, meminta rute atau mengirim laporan.</p>
+<nav aria-label="Isi halaman"><a href="#directions">Navigasi</a><a href="#storage">Data lokal</a><a href="#reports">Laporan</a><a href="#contact">Penghapusan dan kontak</a></nav>
+<section id="map"><h2>Peta dan lokasi</h2>
+<p>Horizon memakai lokasi ketika kartu peta terlihat untuk menunjukkan posisi, menampilkan kecepatan jika dipilih dan mengikuti rute. Lokasi presisi diperlukan untuk navigasi. Anda dapat menolak atau mencabut izin di setelan Android dan tetap menggunakan fitur lain.</p>
+<p>Untuk peta online, OpenFreeMap menerima alamat IP, informasi permintaan dan area peta yang dilihat. Area ini bisa menunjukkan perkiraan lokasi. Saat peta lokal aktif, Horizon membaca salinan berkas PMTiles di penyimpanan aplikasi. Anda dapat menghapus salinan itu tanpa mengubah berkas asli.</p><div class="refs">Informasi penyedia &nbsp; <a href="https://openfreemap.org/privacy/">OpenFreeMap</a></div></section>
+<section id="directions"><h2>Pencarian tempat dan petunjuk arah</h2>
+<p>Mengetuk Cari mengirim teks pencarian. Saat Anda meminta pratinjau rute, menghitung ulang atau melanjutkan perjalanan, Horizon mengirim koordinat awal dan tujuan, pilihan bahasa dan mode mobil. Permintaan ini membutuhkan internet meskipun Anda memakai peta lokal.</p>
+<p>Layanan Horizon di Supabase menerima permintaan melalui HTTPS, termasuk alamat IP, nama paket dan versi aplikasi. Layanan meneruskan teks pencarian atau koordinat yang diperlukan ke Geoapify melalui HTTPS. Layanan ini tidak meneruskan IP perangkat, daftar aplikasi, nama favorit atau isi notifikasi ke Geoapify.</p>
+<p>Horizon tidak menyimpan teks pencarian atau koordinat dalam tabel navigasi di server. Untuk membatasi penyalahgunaan, server menyimpan waktu, penggunaan kuota dan kode sementara yang dibuat dari alamat IP. Kode berubah setiap menit. Pemeriksaan setiap jam menghapus catatan yang berumur lebih dari 24 jam. Log infrastruktur dapat memiliki masa simpan tersendiri.</p>
+<p>Geoapify dapat mencatat permintaan, header, IP server dan waktu untuk keamanan, penghitungan penggunaan dan pemecahan masalah. Menurut kebijakannya, catatan permintaan yang berhasil umumnya disimpan paling lama 24 jam. Layanan dapat memproses data di luar negara Anda.</p>
+<p>Horizon mengikuti kemajuan perjalanan di perangkat. Aplikasi tidak mengirim jejak GPS berkala ke layanan rute. Petunjuk suara memakai suara bahasa Indonesia offline yang tersedia di sistem Android.</p><div class="refs">Informasi penyedia &nbsp; <a href="https://www.geoapify.com/privacy-policy/">Geoapify</a> · <a href="https://supabase.com/privacy">Supabase</a></div></section>
+<section id="apps"><h2>Aplikasi dan notifikasi</h2>
+<p>Horizon membaca aplikasi yang bisa dibuka agar Anda dapat mengatur pintasan dan memilih pemutar. Daftar aplikasi dan pilihan sumber musik diproses di perangkat.</p>
+<p>Akses notifikasi bersifat opsional. Izin ini dapat mencakup pesan pribadi. Horizon menggunakannya untuk membaca sesi media dan mengontrol pemutar. Jika Petunjuk Google Maps diaktifkan, Horizon juga dapat membaca petunjuk dari notifikasi navigasi saat peta terlihat. Isi notifikasi dan judul media tetap di perangkat. Anda dapat mencabut izin di Android.</p>
+<p>Jika Anda membuka aplikasi lain, termasuk untuk proyeksi ponsel, pemrosesan di aplikasi tersebut mengikuti kebijakannya sendiri.</p></section>
+<section id="storage"><h2>Penyimpanan dan penghapusan</h2>
+<p>Tata letak, pintasan dan favorit tersimpan di perangkat. Anda dapat menghapus favorit satu per satu. Riwayat dan pemulihan perjalanan mati secara bawaan. Jika Anda mengaktifkannya, Horizon menyimpan maksimal delapan tujuan terakhir dan mengingat tujuan aktif hingga 12 jam untuk pemulihan. Matikan masing-masing opsi untuk menghapus datanya.</p>
+<p>Data lokal dapat dihapus dari setelan aplikasi Android. Berkas ekspor yang Anda pilih sendiri dapat memuat pengenal aplikasi, nama tempat dan koordinat favorit, termasuk penetapan Rumah dan Kantor. Hapus berkas itu di lokasi tempat Anda menyimpannya. Orang yang menerima berkas atau kode QR yang Anda bagikan dapat membaca isinya.</p></section>
+<section id="reports"><h2>Laporan sukarela</h2>
+<p>Laporan kondisi perangkat membantu kami menyelidiki masalah. Anda dapat memeriksa laporan sebelum menyetujui pengiriman melalui HTTPS ke layanan Eka Putra Team di Supabase. Isinya mencakup ID laporan acak, versi Horizon dan Android, status notifikasi, memori, daya, batasan proses dan alasan terakhir aplikasi berhenti bila tersedia. Laporan perbandingan juga memuat ringkasan perubahan.</p>
+<p>Laporan baru tidak memuat koordinat, tempat tujuan, daftar aplikasi, isi notifikasi atau nama aplikasi proyeksi. Laporan yang disetujui ketika offline dapat dikirim saat jaringan kembali. Anda bisa membatalkan antrean di Kondisi head unit sebelum pengiriman.</p>
+<p>Setiap jam, sistem menghapus laporan yang sudah berusia 30 hari dari tabel aktif. Log infrastruktur dan cadangan penyedia dapat memiliki masa simpan terpisah. Menghapus aplikasi tidak menghapus laporan yang telah diterima. Untuk meminta penghapusan, gunakan kode tanda terima saat menghubungi kami.</p></section>
+<section id="services"><h2>Layanan lain dan keamanan</h2>
+<p>Google Play mengelola pembelian. Horizon tidak meminta data kartu atau rekening Anda. Kami tidak menjual data pribadi atau menggunakan data perjalanan untuk iklan.</p>
+<p>Kami membatasi akses ke laporan dan data operasional di server. Penyedia infrastruktur dapat mencatat metadata jaringan untuk pengoperasian, pemeliharaan dan keamanan. GitHub Pages menghosting halaman ini dan mencatat alamat IP pengunjung untuk keamanan. Halaman ini tidak memasang alat analitik atau iklan.</p>
+<p>Jika Anda menggunakan APK uji lama yang mencantumkan Photon atau Valhalla, pencarian atau rute dikirim langsung ke layanan yang ditampilkan di aplikasi. Penyedia tersebut dapat menerima IP perangkat. Laporan lama yang sudah Anda setujui dapat memuat informasi teknis sambungan proyeksi dari versi itu.</p><div class="refs">Informasi penyedia &nbsp; <a href="https://policies.google.com/privacy">Google Play</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a></div></section>
+<section id="contact"><h2>Kontak dan permintaan penghapusan</h2>
+<p>Untuk pertanyaan privasi, akses, koreksi atau penghapusan data, hubungi Eka Putra Team. Untuk laporan perangkat, sertakan kode tanda terima saja. Hindari mengirim identitas pribadi, lokasi atau berkas cadangan.</p>
+<p>Saat Anda menghubungi kami, kami menggunakan alamat email dan isi pesan untuk menindaklanjuti permintaan Anda. Kami menyimpan korespondensi selama diperlukan untuk menangani permintaan dan memenuhi kewajiban yang berlaku. Jika kebijakan berubah, kami akan memperbarui halaman ini dan tanggal berlakunya.</p><p><a class="contact" href="mailto:ekaputra.team@gmail.com">ekaputra.team@gmail.com</a></p></section>
+</main>
+<footer><span>Horizon Car Launcher · Eka Putra Team</span><a href="#top">Kembali ke atas ↑</a></footer></body></html>

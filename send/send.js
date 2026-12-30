@@ -1,15 +1,19 @@
 (() => {
   'use strict';
 
+  const maxStops = 5;
+  const maxMessageBytes = 1124;
+
   function takeCode() {
     const fragment = location.hash;
     if (!fragment) return null;
+    const canPlan = location.search === '?stops=' + maxStops;
     try {
       history.replaceState(null, '', location.pathname);
       const match = /^#1\.([\w-]{32})\.([\w-]{42}[AEIMQUYcgkosw048])$/.exec(fragment);
       if (!match) return null;
       const raw = atob(match[2].replace(/-/g, '+').replace(/_/g, '/') + '=');
-      return { write: match[1], raw: Uint8Array.from(raw, c => c.charCodeAt(0)) };
+      return { write: match[1], raw: Uint8Array.from(raw, c => c.charCodeAt(0)), canPlan };
     } catch {
       return null;
     }
@@ -50,6 +54,34 @@
     searching: ['Searching…', 'Mencari…'],
     choose: ['Choose a place', 'Pilih tempat'],
     change: ['Change destination', 'Ganti tujuan'],
+    planTip: [
+      'Choose a place or enter coordinates to send up to 5 stops.',
+      'Pilih tempat atau masukkan koordinat untuk mengirim hingga 5 tujuan.'
+    ],
+    more: ['Add another stop', 'Tambah tujuan lain'],
+    next: ['Stop # of 5', 'Tujuan ke-# dari 5'],
+    add: ['Add stop', 'Tambahkan tujuan'],
+    cancel: ['Cancel new stop', 'Batalkan tujuan baru'],
+    order: ['Stop order', 'Urutan tujuan'],
+    up: ['Move stop # up', 'Naikkan tujuan ke-#'],
+    down: ['Move stop # down', 'Turunkan tujuan ke-#'],
+    remove: ['Remove stop #', 'Hapus tujuan ke-#'],
+    duplicate: [
+      'Consecutive stops must have different coordinates.',
+      'Koordinat dua tujuan yang berurutan harus berbeda.'
+    ],
+    tooLarge: [
+      'This list is too long to send. Use coordinates or choose a shorter place name.',
+      'Daftar tujuan terlalu panjang. Gunakan koordinat atau pilih nama tempat yang lebih singkat.'
+    ],
+    noStop: [
+      'No places found. Try another name or paste coordinates.',
+      'Tempat tidak ditemukan. Coba nama lain atau tempel koordinat.'
+    ],
+    stopSearchFailed: [
+      'Search is unavailable. Try again or paste coordinates.',
+      'Pencarian belum tersedia. Coba lagi atau tempel koordinat.'
+    ],
     noPlaces: [
       'No places found. Try another name or send the text to your car.',
       'Tempat tidak ditemukan. Coba nama lain atau kirim teks ke mobil.'
@@ -71,10 +103,17 @@
     ],
     pointHint: ['Send these coordinates without an online search.', 'Kirim koordinat ini tanpa pencarian online.'],
     placeHint: ['Check the location before sending.', 'Periksa lokasi sebelum mengirim.'],
+    orderHint: ['Check the order before sending.', 'Periksa urutan tujuan sebelum mengirim.'],
     sendText: ['Send text to car', 'Kirim teks ke mobil'],
     sendPoint: ['Send coordinates', 'Kirim koordinat'],
+    sendStops: ['Send # stops', 'Kirim # tujuan'],
     sending: ['Sending…', 'Mengirim…'],
     sent: ['Destination sent', 'Tujuan terkirim'],
+    sentStops: ['Stops sent', 'Daftar tujuan terkirim'],
+    reviewStops: [
+      'Check the stops on the car screen. Guidance starts only when you confirm there.',
+      'Periksa daftar tujuan di layar mobil. Panduan dimulai setelah Anda mengonfirmasi di sana.'
+    ],
     review: [
       'Check the destination on the car screen. Guidance starts only when you confirm there.',
       'Periksa tujuan di layar mobil. Panduan dimulai setelah Anda mengonfirmasi di sana.'
@@ -92,10 +131,14 @@
       'Your phone encrypts the destination for your car. Anyone with this QR code can send one.',
       'Ponsel mengenkripsi tujuan untuk mobil Anda. Siapa pun yang memiliki kode QR ini bisa mengirim satu tujuan.'
     ],
+    encryptedStops: [
+      'Your phone encrypts what you send to your car. Anyone with this QR code can send destinations.',
+      'Ponsel mengenkripsi pesan untuk mobil Anda. Siapa pun yang memiliki kode QR ini bisa mengirim tujuan.'
+    ],
     handling: ['What happens to my destination?', 'Bagaimana tujuan saya diproses?'],
     transfer: [
-      'GitHub Pages hosts this page. Your phone keeps the key out of requests to Supabase. Supabase accepts one encrypted destination for 2 minutes 30 seconds. The car has up to 3 minutes from code creation to retrieve it.',
-      'GitHub Pages menyediakan halaman ini. Ponsel tidak mengirim kunci ke Supabase. Supabase menerima satu tujuan terenkripsi selama 2 menit 30 detik. Perangkat di mobil dapat mengambilnya hingga 3 menit sejak kode dibuat.'
+      'GitHub Pages hosts this page. Your phone keeps the key out of requests to Supabase. Supabase accepts one encrypted message for 2 minutes 30 seconds. The car has up to 3 minutes from code creation to retrieve it.',
+      'GitHub Pages menyediakan halaman ini. Ponsel tidak mengirim kunci ke Supabase. Supabase menerima satu pesan terenkripsi selama 2 menit 30 detik. Perangkat di mobil dapat mengambilnya hingga 3 menit sejak kode dibuat.'
     ],
     retention: [
       'Supabase clears the message when the car closes the session and checks for expired records every minute. Online searches send your search text to Geoapify via Supabase. Sending text or coordinates directly skips that search.',
@@ -115,16 +158,19 @@
     return Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180;
   }
 
+  function coordinates(text) {
+    const pair = /^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/.exec(text);
+    return pair && { lat: Number(pair[1]), lon: Number(pair[2]) };
+  }
+
   function parseInput(value) {
     const error = textError(value);
     if (error) return { error };
     const q = value.trim();
     if (!q) return {};
-    const pair = /^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/.exec(q);
+    const pair = coordinates(q);
     if (pair) {
-      const lat = Number(pair[1]);
-      const lon = Number(pair[2]);
-      return validPoint(lat, lon) ? { point: { name: q, lat, lon } } : { error: 'invalidPair' };
+      return validPoint(pair.lat, pair.lon) ? { point: { name: q, ...pair } } : { error: 'invalidPair' };
     }
     const numeric = /^[\d+−.,;:/°'"′″ NSEW()\[\]-]+$/i.test(q);
     const incomplete = /^[+-]?\d+\.\d+\s*[,;]|[,;]\s*[+-]?\d+\.\d+$/.test(q);
@@ -167,6 +213,7 @@
     expired: ['rescan', 'code'],
     disconnected: ['network', 'alert'],
     sent: ['review', 'checkmark'],
+    sentStops: ['reviewStops', 'checkmark'],
     unknown: ['uncertain', 'alert']
   };
   const el = id => document.getElementById(id);
@@ -178,11 +225,17 @@
   let message = '';
   let draft = {};
   let selected = null;
+  let stops = [];
   let pending = null;
   let deadline = 0;
   let clock;
   let searches = 0;
   let pause = null;
+
+  function destination() {
+    if (draft) return selected || draft.point;
+    return stops.length === 1 ? stops[0] : { stops };
+  }
 
   function localize(index) {
     lang = index;
@@ -203,7 +256,7 @@
     show('notice', notice);
     show('editor', !notice);
     show('time', !notice);
-    el('safety').textContent = t(notice ? 'keepPrivate' : 'encrypted');
+    el('safety').textContent = t(notice ? 'keepPrivate' : session.canPlan ? 'encryptedStops' : 'encrypted');
     el('destination').disabled = !!notice || phase === 'sending';
     if (notice) {
       const [detail, icon] = notice;
@@ -215,18 +268,29 @@
       return;
     }
 
-    const point = selected || draft.point;
+    const reviewing = !draft;
+    const adding = !reviewing && stops.length > 0;
+    const point = destination();
     const isPoint = !!point?.name;
     const hasResults = !!el('results').childElementCount;
     const full = searches >= 5 && phase !== 'searching';
-    show('entry', !selected);
+    show('plan', reviewing);
+    if (reviewing) renderStops();
+    show('entry', !reviewing && !selected);
     show('preview', selected);
+    show('plan-tip', session.canPlan && !adding && !isPoint);
+    show('cancel', adding);
+    show('add', adding);
+    el('add').disabled = !adding || !isPoint || phase !== 'ready';
+    show('more', session.canPlan && !adding && (reviewing || isPoint) && stops.length < maxStops);
+    el('more').disabled = el('more').hidden || phase !== 'ready';
+    el('label').textContent = adding ? t('next').replace('#', stops.length + 1) : t('label');
     show('clear', el('destination').value);
     el('clear').disabled = phase === 'sending';
     el('back').disabled = phase === 'sending';
-    el('destination').setAttribute('aria-invalid', String(!!draft.error));
-    el('tip').classList.toggle('invalid', !!draft.error);
-    const tip = t(draft.error || (isPoint ? '' : 'tip'));
+    el('destination').setAttribute('aria-invalid', String(!!draft?.error));
+    el('tip').classList.toggle('invalid', !!draft?.error);
+    const tip = t(draft?.error || (isPoint ? '' : 'tip'));
     if (el('tip').textContent !== tip) el('tip').textContent = tip;
     show('online', !isPoint);
     show('sharing', !hasResults && !full);
@@ -235,12 +299,63 @@
     show('choices', hasResults);
     el('search-label').textContent = t(phase === 'searching' ? 'searching' : 'search');
     el('search').disabled = !point?.q || phase !== 'ready' || pause?.op === 'search' || full;
-    const problem = t(message || (pause && (pause.op === 'send' || !isPoint) ? 'busy' : ''));
+    const busy = pause && (pause.op === 'send' || !reviewing && !isPoint);
+    const problem = t(message || (busy ? 'busy' : ''));
     if (el('problem').textContent !== problem) el('problem').textContent = problem;
-    el('explanation').textContent = t(selected ? 'placeHint' : isPoint ? 'pointHint' : 'textHint');
-    el('send-label').textContent = t(phase === 'sending' ? 'sending' : selected ? 'title' : isPoint ? 'sendPoint' : 'sendText');
-    el('send').classList.toggle('primary', isPoint);
-    el('send').disabled = !point || phase !== 'ready' || pause?.op === 'send';
+    show('delivery', !adding);
+    const [hint, send] = stops.length > 1 ? ['orderHint', 'sendStops']
+      : selected || reviewing ? ['placeHint', 'title']
+      : isPoint ? ['pointHint', 'sendPoint'] : ['textHint', 'sendText'];
+    el('explanation').textContent = t(hint);
+    el('send-label').textContent = t(phase === 'sending' ? 'sending' : send).replace('#', stops.length);
+    el('send').classList.toggle('primary', isPoint || reviewing);
+    el('send').disabled = adding || !point || phase !== 'ready' || pause?.op === 'send';
+  }
+
+  function renderStops() {
+    const list = el('stops');
+    list.replaceChildren();
+    stops.forEach((place, index) => {
+      const row = el('stop').content.firstElementChild.cloneNode(true);
+      row.querySelector('.number').textContent = index + 1;
+      row.querySelector('strong').textContent = place.name;
+      const pair = coordinates(place.name);
+      if (!pair || pair.lat !== place.lat || pair.lon !== place.lon) row.querySelector('p').textContent = coords(place);
+      for (const button of row.querySelectorAll('button')) {
+        const action = button.dataset.action;
+        const target = index + { up: -1, down: 1, remove: 0 }[action];
+        button.setAttribute('aria-label', t(action).replace('#', index + 1) + ', ' + place.name);
+        button.disabled = phase !== 'ready' || target < 0 || target >= stops.length;
+        button.addEventListener('click', () => {
+          const next = stops.slice();
+          next.splice(index, 1);
+          if (action !== 'remove') next.splice(target, 0, place);
+          review(next, target);
+        });
+      }
+      list.append(row);
+    });
+  }
+
+  function review(next, index) {
+    const duplicate = next.some((p, i) => i > 0 && p.lat === next[i - 1].lat && p.lon === next[i - 1].lon);
+    const bytes = new TextEncoder().encode(JSON.stringify({ stops: next })).length;
+    if (duplicate || bytes > maxMessageBytes) {
+      message = duplicate ? 'duplicate' : 'tooLarge';
+      render();
+      el('problem').focus();
+      return;
+    }
+    cancelRequest();
+    phase = 'ready';
+    stops = next;
+    el('destination').value = '';
+    resetDestination();
+    if (stops.length) draft = null;
+    render();
+    if (!stops.length) el('destination').focus();
+    else if (index === undefined) el('order').focus();
+    else el('stops').children[Math.min(index, stops.length - 1)].querySelector('.location').focus();
   }
 
   function listPlaces(places) {
@@ -276,6 +391,7 @@
     el('place').textContent = '';
     el('position').textContent = '';
     el('results').replaceChildren();
+    el('stops').replaceChildren();
     draft = parseInput(el('destination').value);
     message = '';
   }
@@ -292,6 +408,7 @@
     cancelRequest();
     clearInterval(clock);
     session = null;
+    stops = [];
     pause = null;
     phase = state;
     el('destination').value = '';
@@ -327,17 +444,20 @@
       message = 'busy';
     } else if (status === 400 || status === 413) {
       if (op === 'check') return finish('missing');
-      message = 'invalid';
+      message = op === 'send' && status === 413 && stops.length > 1 ? 'tooLarge' : 'invalid';
     } else if (status === 503) {
       message = 'offline';
     } else {
-      message = op === 'search' ? 'searchFailed' : 'network';
+      message = op === 'search' ? (stops.length ? 'stopSearchFailed' : 'searchFailed') : 'network';
     }
     render();
   }
 
   function receive(op, data, started) {
-    if (op === 'send') return finish(data?.state === 'sent' ? 'sent' : 'unknown');
+    if (op === 'send') {
+      const success = stops.length > 1 ? 'sentStops' : 'sent';
+      return finish(data?.state === 'sent' ? success : 'unknown');
+    }
     if (op === 'check') {
       if (data?.state !== 'waiting' || !Number.isInteger(data.ttl) || data.ttl > 180) throw new Error();
       deadline = Math.min(deadline, started + data.ttl * 1000);
@@ -345,7 +465,7 @@
     } else {
       const places = readPlaces(data?.features);
       listPlaces(places);
-      if (!places.length) message = 'noPlaces';
+      if (!places.length) message = stops.length ? 'noStop' : 'noPlaces';
     }
     phase = 'ready';
     render();
@@ -354,8 +474,9 @@
 
   async function request(op) {
     if (pending || !session || pause?.op === op || !tick()) return;
-    const point = selected || draft.point;
+    const point = destination();
     if (op !== 'check' && (phase !== 'ready' || !point)) return;
+    if (op === 'send' && stops.length && draft) return;
     if (op === 'search' && (!point.q || searches >= 5)) return;
     phase = { check: 'checking', search: 'searching', send: 'sending' }[op];
     message = '';
@@ -432,6 +553,15 @@
       render();
       el('choose').focus();
     });
+    el('more').addEventListener('click', () => {
+      if (draft) stops = [destination()];
+      el('destination').value = '';
+      resetDestination();
+      render();
+      el('destination').focus();
+    });
+    el('add').addEventListener('click', () => review([...stops, destination()]));
+    el('cancel').addEventListener('click', () => review(stops));
     el('retry').addEventListener('click', () => request('check'));
     el('search').addEventListener('click', () => request('search'));
     el('send').addEventListener('click', () => request('send'));

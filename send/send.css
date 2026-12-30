@@ -130,11 +130,12 @@ label { font-size: 1.05rem; font-weight: 650; }
 }
 .field input::placeholder { color: var(--quiet); opacity: 1; }
 #clear { min-width: 44px; padding: 0; color: var(--quiet); }
-#tip, .credit, footer { font-size: .86rem; }
+#tip, #plan-tip, .credit, footer { font-size: .86rem; }
+#plan-tip { margin-top: .4rem; }
 #online { margin-top: 1rem; text-align: center; }
 #online p { text-align: left; }
-#search, #send, #retry { width: 100%; min-height: 3.25rem; }
-#search, #send { margin-top: .8rem; }
+#search, #send, #retry, #add { width: 100%; min-height: 3.25rem; }
+#search, #send, #add { margin-top: .8rem; }
 .primary { background: var(--accent); color: var(--ink); }
 #send:not(.primary) { background: var(--selected); }
 #limit, #problem:not(:empty), #choices { margin-top: 1rem; }
@@ -167,8 +168,30 @@ label { font-size: 1.05rem; font-weight: 650; }
   border-width: 2px 2px 0 0;
 }
 #results small, #position { color: var(--quiet); font-variant-numeric: tabular-nums; font-weight: 450; }
-#back { padding-left: 0; margin: -.5rem 0 .55rem; gap: .25rem; }
+#back, #cancel { padding-left: 0; margin: -.5rem 0 .55rem; gap: .25rem; }
 #position { margin-top: .3rem; }
+#more { margin-top: .65rem; width: 100%; background: var(--selected); }
+#stops { list-style: none; margin: .55rem 0 0; padding: 0; }
+#stops li {
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.number {
+  text-align: center;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--accent);
+  font-weight: 650;
+}
+.location p { font-size: .86rem; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: .2rem; }
+.actions button { min-width: 44px; padding: 0; }
+.actions [data-action="remove"] { color: var(--quiet); }
+.actions button:disabled { opacity: .3; }
 #online:not([hidden]) { border-bottom: 1px solid var(--line); }
 #delivery { margin-top: 1rem; }
 footer { color: var(--quiet); margin: 1.1rem .3rem 0; }
@@ -178,6 +201,10 @@ footer a, details { margin-left: 1.65rem; }
 summary { cursor: pointer; padding: .9rem 0; color: var(--accent); }
 details p { margin-bottom: .75rem; }
 
+@media (max-width: 30rem) {
+  #stops li { align-items: start; grid-template-columns: 1.55rem minmax(0, 1fr); gap: .1rem .5rem; padding: .5rem 0 .15rem; }
+  .actions { grid-column: 2; }
+}
 @media (max-width: 360px), (max-height: 640px) {
   body { padding-top: calc(env(safe-area-inset-top) + .45rem); }
   .title { margin: .7rem 0 .85rem; }

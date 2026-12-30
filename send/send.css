@@ -188,7 +188,7 @@ label { font-size: 1.05rem; font-weight: 650; }
   font-weight: 650;
 }
 .location p { font-size: .86rem; font-variant-numeric: tabular-nums; }
-.actions { display: flex; gap: .2rem; }
+.actions { display: flex; min-width: max-content; gap: .2rem; }
 .actions button { min-width: 44px; padding: 0; }
 .actions [data-action="remove"] { color: var(--quiet); }
 .actions button:disabled { opacity: .3; }
